@@ -51,10 +51,17 @@ port.on('open', () => {
   let t = 0;
 
   const timer = setInterval(() => {
-    const boolStr = v => (v ? 'True' : 'False');
-    const line = `${sensorValues.xf},${sensorValues.yf},${boolStr(sensorValues.aState)},${boolStr(sensorValues.bState)}\n`;
+    // Crear buffer binario: 2 signed shorts (big-endian) + 2 bytes
+    const buffer = Buffer.allocUnsafe(6);
+    buffer.writeInt16BE(Math.round(sensorValues.xf), 0);  // xValue (2 bytes)
+    buffer.writeInt16BE(Math.round(sensorValues.yf), 2);  // yValue (2 bytes)
+    buffer.writeUInt8(sensorValues.aState ? 1 : 0, 4);    // aState (1 byte)
+    buffer.writeUInt8(sensorValues.bState ? 1 : 0, 5);    // bState (1 byte)
 
-    port.write(line, err => {
+    
+
+
+    port.write(buffer, err => {
       if (err) console.error('[ERROR write]:', err.message);
     });
 
